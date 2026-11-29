@@ -1,0 +1,85 @@
+# pico-ddragon
+
+An emulator of the arcade games Double Dragon (Technos, 1987) and Double Dragon II: The Revenge (1988) for RP2350 boards with HDMI output.
+
+# General Info
+
+[Binaries for each configuration are at the end of this page](#downloads___).
+
+[See the readme for the supported boards, the game data and the controls](https://github.com/PicoPlus-devel/pico-ddragon#readme)
+
+> [!IMPORTANT]
+> An **RP2350** board with HSTX video output **and PSRAM** is required: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2, the Murmulator M2, the Adafruit Feather RP2350 with HSTX port and PSRAM, the Olimex RP2040-PICO-PC with a Pico Plus 2, the Pico Computer 3 or the PCB for the Waveshare RP2350-PiZero. The original RP2040 (Pico 1) and boards without PSRAM, such as the Raspberry Pi Pico 2, are not supported.
+
+# Changelog
+
+## v0.1
+
+- First release: *Double Dragon* and *Double Dragon II: The Revenge*, from MAME's ROM sets, with sound.
+- The World, US and Japanese versions of both games play. With both games on the SD card, a menu chooses one.
+- The DIP switches can be changed in the settings menu. Saving a change restarts the game.
+- The game also runs from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), including its attract mode.
+- The games run at the 60 Hz of the display, about 4.5% faster than the arcade's 57.4 Hz. The music keeps its pitch and tempo.
+
+## Downloads by configuration
+
+The ROM set installer for Windows: [updateAll.exe](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/updateAll.exe)
+
+Binaries for each configuration are listed below. Only RP2350-based boards with HSTX video output and PSRAM are supported.
+
+Wiring and assembly are the same as for the NES emulator; see the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup) for the RP2350 boards listed below.
+
+### Standalone boards
+
+| Board | Binary |
+|:--|:--|
+| Adafruit Fruit Jam | [picoDDragon_AdafruitFruitJam_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_AdafruitFruitJam_arm_piousb.uf2) |
+| Adafruit Feather RP2350 with TLV320DAC3100 | [picoDDragon_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2) |
+
+### Breadboard
+
+| Board | Binary |
+|:--|:--|
+| Pimoroni Pico Plus 2 (a Raspberry Pi Pico 2 has no PSRAM) | [picoDDragon_AdafruitDVISD_pico2_arm.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_AdafruitDVISD_pico2_arm.uf2) |
+
+### PicoNES PCB (PCB required)
+
+| Board | Binary |
+|:--|:--|
+| Pimoroni Pico Plus 2 (a Raspberry Pi Pico 2 has no PSRAM) | [picoDDragon_AdafruitDVISD_pico2_arm.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_AdafruitDVISD_pico2_arm.uf2) |
+
+PCB: [pico_nesPCB_v2.6.zip](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/pico_nesPCB_v2.6.zip). [Readme](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2)
+
+3D-printed case: [thingiverse.com/thing:6689537](https://www.thingiverse.com/thing:6689537). When the board is fitted on male headers, use the latest top cover; the older covers assume a Pico soldered flat and leave no room for the USB cable.
+
+### Murmulator M2
+
+| Board | Binary |
+|:--|:--|
+| Murmulator M2 | [picoDDragon_MurmulatorM2_arm.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_MurmulatorM2_arm.uf2) |
+
+### Olimex RP2040-PICO-PC
+
+| Board | Binary |
+|:--|:--|
+| Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2 | [picoDDragon_OlimexPicoPC_arm.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_OlimexPicoPC_arm.uf2) |
+
+### Pico Computer 3
+
+For more info about the Pico Computer 3 see https://github.com/UKTailwind/Pico-Computer-3
+
+| Board | Binary |
+|:--|:--|
+| Pico Computer 3 (PC3) | [picoDDragon_PicoComputer3_arm.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_PicoComputer3_arm.uf2) |
+
+### PCB Waveshare RP2350-PiZero
+
+For more info about this PCB, designed by Liu Szuping, see [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero). The PCB design is not yet available.
+
+| Board | Binary |
+|:--|:--|
+| Waveshare RP2350-PiZero (*) | [picoDDragon_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/picoDDragon_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2) |
+
+This binary is only for the RP2350-PiZero on this PCB.
+
+(*) If you fitted this board with PSRAM and it has a non-Winbond flash chip, apply the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) before flashing the emulator.
