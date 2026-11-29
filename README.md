@@ -95,7 +95,7 @@ Copy the sets to their folders in either form:
 
 Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the two folders on first start. The colour and timing PROMs in the sets are not needed.
 
-When both games are on the card, a menu at start-up chooses one; it starts the game played last after 10 seconds without input. *Quit game* in the settings menu returns to it.
+When both games are on the card, the board starts with a carousel of the two: the title screen of each game, with its name and version to the right of it, the selected one in colour. **UP** and **DOWN** select a game, **A** or **START** starts it; without input, the game played last starts after 10 seconds. *Quit game* in the settings menu returns to the carousel. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it.
 
 When no set is complete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
 
@@ -229,7 +229,7 @@ python3 tools/m6809make.py ddragon/cpu/m6809.lst > ddragon/cpu/m6809.hxx
 python3 tools/m6809make.py ddragon/cpu/hd6309.lst > ddragon/cpu/hd6309.hxx
 ```
 
-The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from a frame of the game by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the frames of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. `tools/mkupdateall.py` writes the two sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `ddragon/dd_sets.c`.
+The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from a frame of the game by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the frames of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. The pictures of the game carousel (`carousel_art.c`) are made from each game's title screen by `tools/carousel_frames.sh` with pico_shared's `tools/mkcarousel.py`, also from your own ROM sets. `tools/mkupdateall.py` writes the two sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `ddragon/dd_sets.c`.
 
 ### Host test harness
 

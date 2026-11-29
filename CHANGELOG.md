@@ -16,7 +16,7 @@ An emulator of the arcade games Double Dragon (Technos, 1987) and Double Dragon 
 ## v0.1
 
 - First release: *Double Dragon* and *Double Dragon II: The Revenge*, from MAME's ROM sets, with sound.
-- The World, US and Japanese versions of both games play. With both games on the SD card, a menu chooses one.
+- The World, US and Japanese versions of both games play. With both games on the SD card, a carousel shows them, with the title screen of each game; in pico-bootLoader's attract mode it moves to the game that is about to start.
 - The DIP switches can be changed in the settings menu. Saving a change restarts the game.
 - The game also runs from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), including its attract mode.
 - The games run at the 60 Hz of the display, about 4.5% faster than the arcade's 57.4 Hz. The music keeps its pitch and tempo.

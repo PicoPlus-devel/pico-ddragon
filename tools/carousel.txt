@@ -1,0 +1,7 @@
+# The pictures of the game carousel, one line per set in the order of
+# dd_sets (ddragon/dd.h): the title screen of each game, from the frames
+# tools/carousel_frames.sh takes. The frame is the 320x240 canvas with the 256x240 picture at x 32-287.
+#
+# name     frame                        x0  y0   x1   y1  [vertical]
+ddragon    ddragon/frame_00400.ppm      32   0  288  240
+ddragon2   ddragon2/frame_00500.ppm     32   0  288  240
