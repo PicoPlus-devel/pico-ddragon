@@ -20,6 +20,8 @@ It uses the same menu, display, audio and controller framework as this family of
 
 **The ROM sets are not included and must be supplied by the user.** They are copyright Technos Japan and are not distributed with this project.
 
+**updateAll can download the ROM sets.** updateAll, the ROM set installer included in every release as `updateAll.exe` (Windows; a Python version for Linux and macOS is available in pico-bootLoader), downloads the two sets from a third-party database when they are not at hand and installs them on the SD card. The user remains responsible for holding the rights to the sets. See [Game data](#game-data).
+
 The emulator can also be started from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), where it appears in the Arcade category.
 
 ***
@@ -28,7 +30,7 @@ The emulator can also be started from [pico-bootLoader](https://github.com/PicoP
 
 1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-ddragon/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
 2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/DDRAGON` and `/roms/arcade/DDRAGON2` the first time it starts with the card inserted, and shows which files it is missing.
-3. **Copy the ROM sets.** Copy MAME's `ddragon.zip` into `/roms/arcade/DDRAGON` and `ddragon2.zip` into `/roms/arcade/DDRAGON2`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two games is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised.
+3. **Copy the ROM sets.** Copy MAME's `ddragon.zip` into `/roms/arcade/DDRAGON` and `ddragon2.zip` into `/roms/arcade/DDRAGON2`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two games is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the sets from a Windows computer.
 4. **Play.** Insert the card and power on the board. With both sets on the card, a menu chooses the game; with one, that game starts. Press **SELECT** to insert a coin and **START** to play.
 
 ***
@@ -96,6 +98,17 @@ Copy the sets to their folders in either form:
 Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the two folders on first start. The colour and timing PROMs in the sets are not needed.
 
 When both games are on the card, the board starts with a carousel of the two: the title screen of each game, with its name and version to the right of it, the selected one in colour. **UP** and **DOWN** select a game, **A** or **START** starts it; without input, the game played last starts after 10 seconds. *Quit game* in the settings menu returns to the carousel. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it.
+
+**updateAll installs the sets.** `updateAll.exe`, a program for Windows 10 and 11, is included in every release of pico-ddragon, among the files at the end of the release page. It runs on a computer with the SD card inserted: it takes `ddragon.zip` and `ddragon2.zip` from a folder of your choice, or downloads them when they are not there, and writes the sets, unzipped, into `/roms/arcade/DDRAGON` and `/roms/arcade/DDRAGON2`. Of each game it installs the World version: Double Dragon set 1, `ddragon`, and Double Dragon II, `ddragon2`. It is a single file and needs no installation. The program is not signed, so Windows may show "Windows protected your PC" the first time it is started; select **More info**, then **Run anyway**.
+
+1. Start `updateAll.exe`. It selects a removable drive by itself; under **SD card**, check that it is the card, or choose another.
+2. Under **Zip folder**, choose the folder with the MAME zips you already have, if any.
+3. Under **Sets to install**, untick the sets that are not wanted. updateAll also installs the sets of other applications of this family, such as pico-galagino and pico-outrun; pico-ddragon needs only the sets **Double Dragon** and **Double Dragon II**, or one of them. The **Status** column shows which sets are already complete on the card.
+4. Select **Install**.
+
+By default, zips that are not in the zip folder are downloaded from [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a third-party database that is not part of this project. The user is responsible for holding the rights to the ROM sets, whether they are supplied as zips or downloaded. To use only your own zips, untick **Download missing files**.
+
+updateAll is maintained in [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), whose SD-card archive carries it as well. The same installer is also available there as a Python script, `updateAll.py`, for Linux and macOS, and as a PowerShell script, `updateAll.ps1`. The [updateAll README](https://github.com/PicoPlus-devel/pico-bootLoader/blob/main/updateAll/README.md) describes all three and their options.
 
 When no set is complete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
 
@@ -252,6 +265,7 @@ hosttest/build.sh
 - The menu, HDMI driver, PSRAM allocator, SD card and controller code in pico_shared are shared with the sister projects. HSTX video driver and I2S audio: [@fliperama86](https://github.com/fliperama86) and [@frenskefrens](https://github.com/fhoedemakers). (S)NES and Wii controller support: [@PaintYourDragon](https://github.com/PaintYourDragon) and [Adafruit](https://www.adafruit.com). Olimex RP2040-PICO-PC support: [DnCraptor](https://github.com/DnCraptor). Pico Computer 3 support: [javavi](https://github.com/javavi).
 - The ROM loader, the drawing in bands, the sound board a frame behind on the second core and the host harness follow pico-salamander, pico-1943 and pico-galagino.
 - miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
+- updateAll, the ROM set installer included in the releases as `updateAll.exe`: [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader/tree/main/updateAll), under the GNU General Public License v3.0, built with miniz and cJSON (MIT licence). Its source is in that repository.
 
 ### Use of AI
 
