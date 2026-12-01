@@ -9,6 +9,7 @@
 #include "dd_internal.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct
 {
@@ -186,4 +187,105 @@ fail:
         part_sizes[p] = 0;
     }
     return 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * A window of a part at a time (the flash store, pico_shared's
+ * flashstore_core.h), the same bytes as dd_load's: the regions are zero where
+ * no file is; a char (32 bytes) comes from the 32 bytes at the same place of
+ * its region, a 16x16 tile (128 bytes) from 64 bytes at the same place of
+ * each half (RGN_FRAC(1,2)): the slices go after the window, the first half's
+ * then the second's, and decode() takes them as the region.
+ * ------------------------------------------------------------------------ */
+void dd_part_sizes(dd_set_id_t set, int v, uint32_t *sizes)
+{
+    (void)v;
+    const dd_set_info_t *s = &dd_sets[set];
+    for (int p = 0; p < DD_P_COUNT; p++)
+        sizes[p] = 0;
+    sizes[DD_P_MAIN] = s->region_size[DD_R_MAIN];
+    sizes[DD_P_SUB] = s->region_size[DD_R_SUB];
+    sizes[DD_P_SOUND] = s->region_size[DD_R_SOUND];
+    sizes[DD_P_ADPCM1] = s->region_size[DD_R_ADPCM1];
+    sizes[DD_P_ADPCM2] = s->region_size[DD_R_ADPCM2];
+    sizes[DD_P_CHARS] = s->region_size[DD_R_CHARS];
+    sizes[DD_P_SPRITES] = s->region_size[DD_R_SPRITES];
+    sizes[DD_P_TILES] = s->region_size[DD_R_TILES];
+}
+
+typedef struct
+{
+    const dd_set_info_t *s;
+    dd_files_t want;
+} files_ctx_t;
+
+/* file i: its region (the key), in one run from its offset */
+static int file_runs(void *ctx, int i, uint32_t *size, uint32_t *crc, fs_run_t *runs)
+{
+    const files_ctx_t *c = (const files_ctx_t *)ctx;
+    if (!(c->want >> i & 1))
+        return 0;
+    const dd_romfile_t *f = &c->s->files[i];
+    *size = f->size;
+    *crc = f->crc;
+    runs[0] = (fs_run_t){f->region, 0, f->size, f->offset};
+    return 1;
+}
+
+int dd_load_window(dd_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf)
+{
+    (void)extra;
+    const dd_set_info_t *s = &dd_sets[set];
+    uint32_t sizes[DD_P_COUNT];
+    dd_part_sizes(set, v, sizes);
+    if (part < 0 || part >= DD_P_COUNT || !size || ofs + size > sizes[part])
+        return 0;
+    static const uint8_t region_of[DD_P_COUNT] = {
+        [DD_P_MAIN] = DD_R_MAIN,       [DD_P_SUB] = DD_R_SUB,         [DD_P_SOUND] = DD_R_SOUND,
+        [DD_P_CHARS] = DD_R_CHARS,     [DD_P_SPRITES] = DD_R_SPRITES, [DD_P_TILES] = DD_R_TILES,
+        [DD_P_ADPCM1] = DD_R_ADPCM1,   [DD_P_ADPCM2] = DD_R_ADPCM2,
+    };
+    const int r = region_of[part];
+    fs_window_t w;
+    memset(&w, 0, sizeof(w));
+    uint8_t *raw = NULL;
+    const layout_t *layout = NULL;
+    if (part == DD_P_CHARS)
+    {
+        if ((ofs | size) & 31)
+            return 0;
+        raw = buf + size;
+        memset(raw, 0, size);
+        w.want[0] = (fs_want_t){r, ofs, ofs + size, raw, 1, 0};
+        w.nwant = 1;
+        layout = &char_layout;
+    }
+    else if (part == DD_P_SPRITES || part == DD_P_TILES)
+    {
+        if ((ofs | size) & 127)
+            return 0;
+        const uint32_t half = s->region_size[r] / 2, n = size / 2;
+        raw = buf + size;
+        memset(raw, 0, size);
+        w.want[0] = (fs_want_t){r, ofs / 2, ofs / 2 + n, raw, 1, 0};
+        w.want[1] = (fs_want_t){r, half + ofs / 2, half + ofs / 2 + n, raw + n, 1, 0};
+        w.nwant = 2;
+        layout = &tile_layout;
+    }
+    else
+    {
+        memset(buf, 0, size);
+        w.want[0] = (fs_want_t){r, ofs, ofs + size, buf, 1, 0};
+        w.nwant = 1;
+    }
+    files_ctx_t c = {s, dd_variant_files(set, v)};
+    w.file = file_runs;
+    w.ctx = &c;
+    w.nfiles = s->nfiles;
+    if (!fs_window_fill(&w, rd, locs, st))
+        return 0;
+    if (layout)
+        decode(layout, raw, size, buf);
+    return 1;
 }

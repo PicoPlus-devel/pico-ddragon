@@ -25,7 +25,7 @@ OPT=${OPT:--O1 -g -fsanitize=address -fno-omit-frame-pointer}
 COMMON=(
   $OPT -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
   -D_DEFAULT_SOURCE ${DEFS:-}
-  -I ddragon -I third_party/miniz
+  -I ddragon -I third_party/miniz -I pico_shared
   -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_DEFLATE_APIS
   -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES
 )
@@ -42,6 +42,8 @@ C_SRC=(
   ddragon/msm5205.c
   ddragon/oki6295.c
   ddragon/romload.c
+  ddragon/dd_flash.c
+  pico_shared/flashstore_core.c
   third_party/miniz/miniz.c
 )
 CXX_SRC=(
