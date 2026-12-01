@@ -95,7 +95,7 @@ Copy the sets to their folders in either form:
 - **The zip as it is**: `ddragon.zip` and `ddragon2.zip`. Merged, split and non-merged sets all work. In MAME's merged zips the clones are in subfolders of the archive; they are found there.
 - **The files, unzipped.** Subfolders named after the set or its clones (`ddragon`, `ddragonu`, ...), which unzipping commonly produces, are searched as well.
 
-Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the two folders on first start. The colour and timing PROMs in the sets are not needed.
+Files are recognised by their size and CRC32, so a corrupt or different file is never loaded, and their names do not matter. Unzipped files under their MAME names, as updateAll installs them, are found faster: their CRC32 is checked when the game is started rather than when the board starts. The board creates the two folders on first start. The colour and timing PROMs in the sets are not needed.
 
 When both games are on the card, the board starts with a carousel of the two: the title screen of each game, with its name and version to the right of it, the selected one in colour. **UP** and **DOWN** select a game, **A** or **START** starts it; without input, the game played last starts after 10 seconds. *Quit game* in the settings menu returns to the carousel. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it.
 
