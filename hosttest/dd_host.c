@@ -24,6 +24,9 @@
  *                  frame F (outdir/ram_F_*.bin)
  *   --dsw0 N       the DIP switches of DSW0, instead of the set's default
  *   --dsw1 N       the same for DSW1 (N in decimal or 0x hex)
+ *   --store        run from a copy made by the flash store (pico_shared's
+ *                  flashstore_core.c), each part compared with the loader's;
+ *                  --window N: its window (default: the board's smallest)
  *   --hash FILE    write, per frame, a CRC32 of the main CPU's RAM and the
  *                  video RAM, for comparing two builds of the core
  *
@@ -61,6 +64,7 @@
 #include <time.h>
 
 #include "dd.h"
+#include "flashstore_host.h" /* --store */
 #include "dd_input.h"
 #include "dd_internal.h" /* --dumpram, --hash */
 #include "miniz.h"
@@ -299,6 +303,8 @@ int main(int argc, char **argv)
     int variant = -1, trace_at = -1, dumpram_at = -1;
     int dsw0 = -1, dsw1 = -1;
     const char *video_path = NULL, *wav_path = NULL, *hash_path = NULL;
+    int use_store = 0;          /* --store */
+    uint32_t store_window = 0; /* --window */
     int key_at[MAX_KEYS], nkeys = 0;
     uint32_t key_mask[MAX_KEYS];
     for (; a < argc; a++)
@@ -327,6 +333,12 @@ int main(int argc, char **argv)
             dsw1 = (int)strtol(argv[++a], NULL, 0);
         else if (!strcmp(argv[a], "--hash") && a + 1 < argc)
             hash_path = argv[++a];
+        else if (!strcmp(argv[a], "--store"))
+            use_store = 1;
+        else if (!strcmp(argv[a], "--window") && a + 1 < argc)
+            store_window = (uint32_t)atoi(argv[++a]);
+        else if (!strcmp(argv[a], "--slots") && a + 1 < argc)
+            fs_host_slots = atoi(argv[++a]);
         else if (!strcmp(argv[a], "--only") && a + 1 < argc)
         {
             a++;
@@ -428,6 +440,25 @@ int main(int argc, char **argv)
         return 2;
     }
     const double t_load = now_s() - t0;
+    if (use_store)
+    {
+        /* the same version copied by the flash store into a flash of its own,
+         * compared with the loader's parts, and run from there: the board
+         * without PSRAM */
+        static fs_set_t fset;
+        static dd_flash_ctx_t fctx;
+        dd_flash_set(&fset, &fctx, (dd_set_id_t)set, variant, &io, dir);
+        const uint8_t *sparts[FS_MAX_PARTS];
+        uint32_t ssizes[FS_MAX_PARTS];
+        if (fs_host_copy(&fset, store_window, parts, part_sizes, sparts, ssizes))
+            return 2;
+        for (int p = 0; p < DD_P_COUNT; p++)
+            if (ssizes[p]) /* else the loader's: the game's RAM, not in the store */
+            {
+                parts[p] = sparts[p];
+                part_sizes[p] = ssizes[p];
+            }
+    }
     t0 = now_s();
     if (!dd_start((dd_set_id_t)set, variant, parts, part_sizes, fast_alloc))
     {
