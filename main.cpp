@@ -112,6 +112,15 @@ FRENS_ATTRACT_DIRS("/roms/arcade/DDRAGON|/roms/arcade/DDRAGON2");
 #define PIC_Y ((SCREENHEIGHT - DD_H) / 2)
 #define DRAW_BAND 16
 
+#if FRENS_LCD
+// HDMI reads a row just after it has been drawn; the SPI LCD (FRENS_LCD) reads
+// the framebuffer at any moment, a column at a time. A band drawn straight into
+// the framebuffer, layer by layer, would show half drawn there (little blocks
+// without the layers in front), so on the LCD a band is drawn here and copied
+// into the framebuffer in whole rows.
+static uint16_t __attribute__((aligned(4))) bandBuf[DRAW_BAND * DD_W];
+#endif
+
 static int16_t audioBuf[2 * SAMPLES_PER_FRAME]; // stereo, interleaved
 static bool audioPending = false;              // a frame's sound is made (or being made), not pushed yet
 
@@ -179,7 +188,7 @@ static dd_pads_t pads;
         [MOPT_FONT_COLOR] = 0,                                                          \
         [MOPT_FONT_BACK_COLOR] = 0,                                                     \
         [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,                                      \
-        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),                              \
+        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19),           \
         [MOPT_DMG_PALETTE] = 0,            /* Game Boy */                               \
         [MOPT_BORDER_MODE] = 0,            /* Game Boy */                               \
         [MOPT_RAPID_FIRE_ON_A] = 1,        /* A: button 1 */                            \
@@ -1468,7 +1477,13 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // it: a band is drawn in a third of the time its rows take to show.
         for (int y = 0; y < DD_H; y += DRAW_BAND)
         {
+#if FRENS_LCD
+            dd_render_rows(bandBuf, DD_W, y, y + DRAW_BAND);
+            for (int i = 0; i < DRAW_BAND; i++)
+                memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * DD_W, DD_W * sizeof(uint16_t));
+#else
             dd_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
+#endif
             if (y == 0)
                 pushFrameSound();
         }
@@ -1492,6 +1507,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // overwritten by the next frame's band before it shows. The border is
         // four cells wide, so the count moves to column 0 at 100 and stops at
         // 999; the serial log gives the exact total with each resync.
+#if FRENS_HDMI // the LCD (FRENS_LCD) has no resyncs
         int n = get_video_output_resync_count();
         if (n > 999)
             n = 999;
@@ -1505,6 +1521,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
         r[len++] = (char)('0' + n % 10);
         r[len] = 0;
         screenText(len > 3 ? 0 : 1, 2, r, rgb(255, 255, 255), rgb(0, 0, 0));
+#endif
     }
     lastDrawUs = (uint32_t)(Frens::time_us() - t0);
 }
