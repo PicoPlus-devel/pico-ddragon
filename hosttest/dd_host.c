@@ -45,9 +45,9 @@
  *   --scale N      window size, N times the picture (default 3)
  *   --mute         no sound output; paced on a timer
  * The keys are those of a USB keyboard on the board, mapped as on the board
- * (dd_input.c): arrows joystick, X button 1, Z button 2, C or V button 3, A
- * coin (when released), S start; also MAME's 5 coin, 1 start, 2 two player
- * start. A+S resets the game (the board opens its settings menu). Space
+ * (dd_input.c, a keyboard plays as a NES pad): arrows joystick, Z or C punch
+ * (Double Dragon II: attack left), X jump, V kick (attack right), A coin (when
+ * released), S start; also MAME's 5 coin, 1 start, 2 two player start. A+S resets the game (the board opens its settings menu). Space
  * pauses, N steps a frame while paused, Tab (held) fast-forwards, F12 dumps
  * the frame on screen, Esc quits.
  *
@@ -514,7 +514,7 @@ int main(int argc, char **argv)
     for (int f = 0; f < frames && !quit; f++)
     {
         int settings = 0, fps = 0;
-        uint32_t in = dd_pads_map(&pads, pad, 0, 0, &settings, &fps);
+        uint32_t in = dd_pads_map(&pads, pad, 0, dd_pads_roles(pad, 0), 0, 0, &settings, &fps);
         if (settings)
         {
             printf("frame %d: SELECT+START: reset\n", f);
