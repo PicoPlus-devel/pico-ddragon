@@ -1,6 +1,6 @@
 # pico-ddragon
 
-An emulator of the arcade games Double Dragon (Technos, 1987) and Double Dragon II: The Revenge (1988) for RP2350 boards with HDMI output.
+An emulator of the arcade games Double Dragon (Technos, 1987) and Double Dragon II: The Revenge (1988) for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
