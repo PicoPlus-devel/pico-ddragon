@@ -32,6 +32,7 @@ An emulator of the arcade games Double Dragon (Technos, 1987) and Double Dragon 
 - The game also runs from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), including its attract mode.
 - The games run at the 60 Hz of the display, about 4.5% faster than the arcade's 57.4 Hz. The music keeps its pitch and tempo.
 
+<a name="downloads___"></a>
 ## Downloads by configuration
 
 The ROM set installer for Windows: [updateAll.exe](https://github.com/PicoPlus-devel/pico-ddragon/releases/latest/download/updateAll.exe)
