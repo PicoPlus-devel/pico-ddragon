@@ -504,6 +504,34 @@ static void ffFree(void *ctx, void *p)
 
 static const dd_io_t romIo = {nullptr, ffListDir, ffOpen, ffSize, ffReadAt, ffClose, ffAlloc, ffFree};
 
+// The screen while a set loads from the SD card: its title, its version and a
+// bar. It returns the romIo of that load, which fills the bar file by file.
+struct Loading
+{
+    uint32_t done, total;
+};
+
+static void ffLoaded(void *ctx, uint32_t size)
+{
+    Loading *l = (Loading *)ctx;
+    l->done += size;
+    ArcadeUi::loadingBar(l->done, l->total);
+}
+
+static dd_io_t drawLoadingScreen(int set, int v, Loading &l)
+{
+    const dd_files_t files = dd_variant_files((dd_set_id_t)set, v);
+    l = {0, 0};
+    for (int i = 0; i < dd_sets[set].nfiles; i++)
+        if (files & ((dd_files_t)1 << i))
+            l.total += dd_sets[set].files[i].size;
+    ArcadeUi::loading(dd_sets[set].title, dd_sets[set].variant_name[v]);
+    dd_io_t io = romIo;
+    io.ctx = &l;
+    io.loaded = ffLoaded;
+    return io;
+}
+
 // ---------------------------------------------------------------------------
 // Memory: the arena (SRAM) and PSRAM
 // ---------------------------------------------------------------------------
@@ -928,7 +956,9 @@ static void startSet(int set)
     freePsramParts();
     if (FlashStore::usePsram())
     {
-        const dd_files_t got = dd_load((dd_set_id_t)set, v, &romIo, dir, psramAlloc, psramFree, parts, sizes);
+        Loading progress;
+        const dd_io_t io = drawLoadingScreen(set, v, progress);
+        const dd_files_t got = dd_load((dd_set_id_t)set, v, &io, dir, psramAlloc, psramFree, parts, sizes);
         if (got != dd_variant_files((dd_set_id_t)set, v))
         {
             drawFailedScreen(set, "Its files could not be read.");
