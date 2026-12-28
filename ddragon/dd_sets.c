@@ -96,7 +96,7 @@ static const dd_romfile_t files_ddragon2[] = {
 }; /* 23 files */
 
 
-#define DIP_HELP(text) text ". Saving restarts game"
+#define DIP_HELP(text) text ". Restarts the game"
 #define DIP(label, text, port, mask, names, values) {label, DIP_HELP(text), port, mask, N(values), names, values}
 
 static const char *const coin_names[] = {

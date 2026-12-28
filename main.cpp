@@ -769,7 +769,7 @@ static void probeSets()
 // The DIP switches: rows of the settings menu while a set runs
 // (menuSetEmulatorOptions in menu.h), kept in a file per set,
 // GAMESAVEDIR/DDRAGON/<folder>.DIP, with a line per variant,
-// "ddragonu=ff ff": DSW0 and DSW1, in hex. Saving a change restarts the game,
+// "ddragonu=ff ff": DSW0 and DSW1, in hex. A change restarts the game,
 // which then sees the switches from its start.
 // ---------------------------------------------------------------------------
 static void dipPath(char *buf, size_t n, int set)
